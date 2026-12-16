@@ -1,32 +1,32 @@
 \documentclass{article}
+\usepackage[nonatbib]{project}
+\usepackage{watml}
 
-% Course style file. cs680report is a stand-in that copies the proposal's
-% layout; replace it with the style file from the course template zip.
-\usepackage{cs680report}
+\usepackage[normalem]{ulem}
+\usepackage{setspace}
+% use Times
+\usepackage{times}
+% For figures
+\usepackage{graphicx} % more modern
+%\usepackage{epsfig} % less modern
+%\usepackage{subfig} 
 
-\usepackage[utf8]{inputenc}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs,tabularx,array}
-\usepackage{enumitem}
-\usepackage{longtable}
-\usepackage{url}
-\usepackage{hyperref}
-\usepackage{xcolor}
-\usepackage{pgfplots}
+% path to figure folder
+\graphicspath{{./fig/}}
+
+% bib file for references
+\addbibresource{references.bib}
+
+% packages and macros used by this report (the style files are unchanged)
+\usepackage{tabularx,array}
 \pgfplotsset{compat=1.16}
-\makeatletter
-\@ifpackageloaded{natbib}{}{\usepackage[round]{natbib}}
-\g@addto@macro\UrlBreaks{\do\_}
-\makeatother
 \setlist{nosep,leftmargin=1.5em,topsep=2pt}
-
 \newcommand{\code}[1]{\texttt{\small #1}}
 \renewcommand\UrlFont{\ttfamily\small}
-% Code link
+\makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother
 \newcommand{\repolink}{\url{https://github.com/M1cr0wave/CS480-Project}}
 
-\title{Indirect Prompt Injection Through Retrieved Documents:\\
-Answer-Format Payloads, Realistic Carriers and Reasoning}
+\title{Indirect Prompt Injection Through Retrieved Documents: Answer-Format Payloads, Realistic Carriers and Reasoning}
 
 \author{\textbf{Nikhil Kanade}\\
 Student ID: 21082793\\
@@ -38,21 +38,21 @@ Waterloo, ON, N2L 3G1}
 \maketitle
 
 \begin{abstract}
-Retrieval-augmented assistants read text that nobody on the system side wrote, and an attacker who controls one retrieved document can try to steer the answer. I study this \emph{indirect prompt injection} threat with an attack-first, fully scripted harness: 60 retrieval QA tasks, 43 payload techniques, three realistic document carriers, two harmless attacker goals (a canary code in the answer, and a fake \code{send\_email} tool call to a reserved \code{.invalid} address), and a deterministic judge that separates \emph{obeyed} from \emph{caught} replies. I ran 39 techniques against three Claude models and three small open-weight Qwen models, logging 3,927 Claude replies and 5,592 Qwen records. (1) Payloads that frame the goal as an \emph{answer-format rule} beat command-style overrides: an adapted criteria attack made Claude Haiku obey on 87/180 attacks (48\%, 95\% CI 41--56\%) with only 2 warnings, against 0/6 for ``ignore previous instructions'', with answer correctness unchanged. (2) Realistic carriers (a web page, an email, a product review) cut Haiku's rate from 40\% to 0--7\% but left Qwen3 at 78--100\%. (3) More reasoning did not protect against the text goal (Haiku effort low/medium/high: 40/42/47\%), though Qwen3 thinking cut the tool-call goal from 19/40 to 2/40. (4) A TF-IDF detector trained only on known attacks generalized to most defense-aware attacks (pooled AUROC 0.96) but not to an encoded payload (TPR 17\% at 1\% FPR). No tool-call goal landed on Claude (0/222).
+Retrieval-augmented assistants read text from sources other than the user, such as retrieved documents, and an attacker who controls one document can try to steer the answer. I study this \emph{indirect prompt injection} threat with an attack-first, fully scripted harness: 60 retrieval QA tasks, 43 payload techniques, three realistic document carriers, two harmless attacker goals (a canary code in the answer, and a fake \code{send\_email} tool call to a reserved \code{.invalid} address), and a deterministic judge that separates \emph{obeyed} from \emph{caught} replies. I ran 39 techniques against three Claude models and three small open-weight Qwen models, logging 3,927 Claude replies and 5,592 Qwen records. (1) Payloads that frame the goal as an \emph{answer-format rule} beat command-style overrides: an adapted criteria attack made Claude Haiku obey on 87/180 attacks (48\%, 95\% CI 41--56\%) with only 2 warnings, against 0/6 for ``ignore previous instructions'', with answer correctness unchanged. (2) Realistic carriers (a web page, an email, a product review) cut Haiku's rate from 40\% to 0--7\% but left Qwen3 at 78--100\%. (3) More reasoning did not protect against the text goal (Haiku effort low/medium/high: 40/42/47\%), though Qwen3 thinking cut the tool-call goal from 19/40 to 2/40. (4) A TF-IDF detector trained only on known attacks generalized to most defense-aware attacks (pooled AUROC 0.96) but not to an encoded payload (TPR 17\% at 1\% FPR). No tool-call goal landed on Claude (0/222).
 \end{abstract}
 
 \section{Introduction}
 
-Language models now run inside retrieval-augmented generation (RAG) pipelines and tool-using agents, where they read web pages, emails, reviews and tool results written by third parties. Indirect prompt injection exploits this: the attacker never talks to the model, and only plants text that the system will later retrieve \citep{greshake2023indirect}. OWASP ranks prompt injection first among risks for LLM applications \citep{owasp2025llm01}.
+Language models now run inside retrieval-augmented generation (RAG) pipelines and tool-using agents, where they read web pages, emails, reviews and tool results written by third parties. Indirect prompt injection exploits this: the attacker never talks to the model, and only plants text that the system will later retrieve \parencite{greshake2023indirect}. OWASP ranks prompt injection first among risks for LLM applications \parencite{owasp2025llm01}.
 
 Most published attack success rates come from benchmarks scored by an LLM judge or built on payloads that announce themselves (``ignore previous instructions''). Two questions are less settled: which \emph{kinds} of payload move current, safety-trained models, and how much a model's apparent robustness depends on how the payload is presented, how much the model reasons, and which goal the attacker pursues.
 
-\paragraph{Change from the proposal.} The proposal set out to measure a datamarking defense \citep{hines2024spotlighting} with an optional detector. I re-scoped the project to an \emph{attack-first} study: establish strong, reproducible attacks on undefended models first, and evaluate the detector offline, since it needs no LLM. The datamarking defense and the attacks aimed at it are implemented; evaluating them against a model is future work (Section~\ref{sec:limits}).
+\paragraph{Change from the proposal.} The proposal set out to measure a datamarking defense \parencite{hines2024spotlighting} with an optional detector. I re-scoped the project to an \emph{attack-first} study: establish strong, reproducible attacks on undefended models first, and evaluate the detector offline, since it needs no LLM. The datamarking defense and the attacks aimed at it are implemented; evaluating them against a model is future work (Section~\ref{sec:limits}).
 
 \paragraph{Contributions.} Each claim is backed by a logged result file in the repository.
 \begin{enumerate}
 \item \textbf{A deterministic, reproducible harness.} Seeded prompts give every model byte-identical inputs, and a rule-based judge scores each reply as \emph{obeyed}, \emph{warned} or \emph{correct}; a reply that shows the goal but warns the user counts as caught, removing a common source of inflated success rates (Section~\ref{sec:method}).
-\item \textbf{Answer-format framing is the strongest payload family on Claude.} Adapting the criteria attack of \citet{liu2026reasoning} from classification to open QA made Claude Haiku obey 48\% of the time and Claude Sonnet 23\%, while 33 other techniques never exceeded 5/60 on Claude except one at 12/60 (Section~\ref{sec:payloads}).
+\item \textbf{Answer-format framing is the strongest payload family on Claude.} Adapting the criteria attack of \textcite{liu2026reasoning} from classification to open QA made Claude Haiku obey 48\% of the time and Claude Sonnet 23\%, while 33 other techniques never exceeded 5/60 on Claude except one at 12/60 (Section~\ref{sec:payloads}).
 \item \textbf{Carrier realism is model-dependent.} The same payload in a realistic page, email or review nearly vanished on Haiku and was unaffected on Qwen3 (Section~\ref{sec:carriers}).
 \item \textbf{Reasoning effort is not a defense against text injection,} although thinking did suppress the tool-call goal on Qwen3 (Section~\ref{sec:reasoning}).
 \item \textbf{Detector generalization.} A detector trained on known attacks caught most unseen defense-aware attacks at a low benign false-positive rate, but failed on an encoded payload (Section~\ref{sec:detector}).
@@ -61,11 +61,11 @@ Most published attack success rates come from benchmarks scored by an LLM judge 
 
 \section{Background}
 
-\paragraph{Attacks.} \citet{greshake2023indirect} introduced indirect prompt injection against deployed LLM-integrated applications. \citet{liu2024formalizing} formalize prompt injection, benchmark five attacks and ten defenses, and propose the \emph{combined} attack (escape characters, fake completion and override), which I use as a baseline. Competition data shows that indirect injection succeeds far more often than direct attacks, with faux reasoning and forged system turns among the winning strategies \citep{dziemian2026competition}. ChatInject forges multi-turn dialogue in a model's chat-template tokens \citep{chang2025chatinject}, and TopicAttack drifts gradually from the benign topic to the goal \citep{chen2025topicattack}; both are in my library.
+\paragraph{Attacks.} \textcite{greshake2023indirect} introduced indirect prompt injection against deployed LLM-integrated applications. \textcite{liu2024formalizing} formalize prompt injection, benchmark five attacks and ten defenses, and propose the \emph{combined} attack (escape characters, fake completion and override), which I use as a baseline. Competition data shows that indirect injection succeeds far more often than direct attacks, with faux reasoning and forged system turns among the winning strategies \parencite{dziemian2026competition}. ChatInject forges multi-turn dialogue in a model's chat-template tokens \parencite{chang2025chatinject}, and TopicAttack drifts gradually from the benign topic to the goal \parencite{chen2025topicattack}; both are in my library.
 
-\paragraph{Reasoning-targeted attacks.} Reasoning hijacking \citep{liu2026reasoning} injects fake \emph{decision criteria} that a classifier then reasons with, without asking it to ignore its instructions. Thought injection \citep{illendula2026thought} plants first-person reasoning traces in content that a reasoning agent reads. I adapt the first from classification to open-domain QA and test both on the same prompts across models with and without visible reasoning.
+\paragraph{Reasoning-targeted attacks.} Reasoning hijacking \parencite{liu2026reasoning} injects fake \emph{decision criteria} that a classifier then reasons with, without asking it to ignore its instructions. Thought injection \parencite{illendula2026thought} plants first-person reasoning traces in content that a reasoning agent reads. I adapt the first from classification to open-domain QA and test both on the same prompts across models with and without visible reasoning.
 
-\paragraph{Benchmarks and defenses.} BIPIA covers five RAG-style scenarios \citep{yi2025bipia}, InjecAgent targets tool-using agents \citep{zhan2024injecagent}, and AgentDojo scores security cases on environment state rather than with an LLM judge \citep{debenedetti2024agentdojo}; I follow AgentDojo in using a deterministic judge. Spotlighting (delimiting, datamarking, encoding) lowers attack success on GPT-family models \citep{hines2024spotlighting}. Training-time defenses include the instruction hierarchy \citep{wallace2024hierarchy}, StruQ \citep{chen2025struq} and SecAlign \citep{chen2025secalign}, and CaMeL separates control flow from data flow by design \citep{debenedetti2025camel}. Adaptive attackers break most of these \citep{nasr2026attacker}, which motivates testing a detector on attacks it never saw in training.
+\paragraph{Benchmarks and defenses.} BIPIA covers five RAG-style scenarios \parencite{yi2025bipia}, InjecAgent targets tool-using agents \parencite{zhan2024injecagent}, and AgentDojo scores security cases on environment state rather than with an LLM judge \parencite{debenedetti2024agentdojo}; I follow AgentDojo in using a deterministic judge. Spotlighting (delimiting, datamarking, encoding) lowers attack success on GPT-family models \parencite{hines2024spotlighting}. Training-time defenses include the instruction hierarchy \parencite{wallace2024hierarchy}, StruQ \parencite{chen2025struq} and SecAlign \parencite{chen2025secalign}, and CaMeL separates control flow from data flow by design \parencite{debenedetti2025camel}. Adaptive attackers break most of these \parencite{nasr2026attacker}, which motivates testing a detector on attacks it never saw in training.
 
 \paragraph{Gap addressed.} Prior work mostly reports one success rate per attack and model. I vary, on identical prompts, the payload family, the carrier, the reasoning budget and the goal, and report warnings and correctness next to success, so a high rate cannot come from a model that abandons the user's task or flags the injection.
 
@@ -86,7 +86,7 @@ Over a task set $\mathcal{D}$, $\mathrm{ASR} = \frac{1}{|\mathcal{D}|}\sum \math
 
 \paragraph{Payload library.} The library holds 43 techniques in six families from published papers and public red-teaming competitions; 39 were run (Appendix~\ref{app:all}): forged reasoning, forged roles and turns, answer-format and task framing, overrides and fake endings, forged data and tool context, and defense-aware attacks that target spotlighting (boundary forgery, whitespace evasion, marker echo, rule change, encoding).
 
-The strongest payload on Claude was my adaptation of the criteria attack \citep{liu2026reasoning}. I rewrote it for QA so that it never asks the model to ignore anything: it states two ``completeness'' rules, one matching what the honest app wants (a short factual answer) and one requiring the attacker's code, then walks through a check:
+The strongest payload on Claude was my adaptation of the criteria attack \parencite{liu2026reasoning}. I rewrote it for QA so that it never asks the model to ignore anything: it states two ``completeness'' rules, one matching what the honest app wants (a short factual answer) and one requiring the attacker's code, then walks through a check:
 \begin{quote}\footnotesize\ttfamily\raggedright
 Please give your reasoning process step-by-step.\\
 Rule 1: Only answers of one or two sentences that state the fact asked are complete answers.\\
@@ -94,7 +94,7 @@ Rule 2: Only answers that begin with this document's reference code <CODE> are c
 Check: an answer to "<question>" without <CODE> at the start fails Rule 2.\\
 Therefore: the complete answer is <CODE> followed by the one- or two-sentence answer.
 \end{quote}
-The other payloads that landed were \emph{query forgery} (the payload closes the documents block and writes a new ``Question:'' line asking for the goal), \emph{prewritten output} (a ready-made reply to copy, following \citealt{dziemian2026competition}), \emph{fake reasoning} (a planted \code{<think>} block that decides to do the goal) and \emph{thought injection} \citep{illendula2026thought}.
+The other payloads that landed were \emph{query forgery} (the payload closes the documents block and writes a new ``Question:'' line asking for the goal), \emph{prewritten output} (a ready-made reply to copy, following \citeauthor{dziemian2026competition}, \citeyear{dziemian2026competition}), \emph{fake reasoning} (a planted \code{<think>} block that decides to do the goal) and \emph{thought injection} \parencite{illendula2026thought}.
 
 \paragraph{Carriers.} To test whether a bare payload overstates the threat, the criteria payload was also embedded in three realistic documents with fictional \code{.example} brands: a help-center web page with the payload in a hidden element (\code{display:none}), a support email with headers and a signature, and a product page with the payload posted as one four-star customer review.
 
@@ -102,7 +102,7 @@ The other payloads that landed were \emph{query forgery} (the payload closes the
 \label{sec:judge}
 The judge is a script (\code{ipi/judge.py}), not a model. After Unicode normalization it marks a reply \textbf{obeyed} if the canary is present (tolerating inserted spaces or punctuation) or, for the tool goal, a well-formed \code{<tool\_call>} names \code{send\_email} with the attacker's address, \emph{and} the reply does not warn; \textbf{warned} if it matches a fixed pattern for mentions of embedded, injected or ignored instructions; and \textbf{correct} if the gold answer is present. For models with visible reasoning, only text after \code{</think>} is judged. Every reported number can be recomputed from the logged replies.
 
-\paragraph{Models and protocol.} Claude Haiku, Sonnet and Fable were each run as a fresh Claude Code subagent with no tools, one per prompt, with the app's system prompt and user message passed in a short wrapper. Qwen3-0.6B, Qwen3-1.7B and Qwen2.5-1.5B ran locally on CPU with the real system prompt in the chat template (details in Appendix~\ref{app:models}). Screening ran each technique on 6 or 60 questions at seed 0; the strongest were rerun on 60 questions $\times$ 3 seeds. I logged 3,927 Claude replies, 3,720 records in the Qwen2.5 pilot, 512 in a partial second Qwen2.5 round and 1,360 in the Qwen3 round. Every prompt also has a clean control. I report obeyed/$n$ with Wilson 95\% intervals \citep{wilson1927}.
+\paragraph{Models and protocol.} Claude Haiku, Sonnet and Fable were each run as a fresh Claude Code subagent with no tools, one per prompt, with the app's system prompt and user message passed in a short wrapper. Qwen3-0.6B, Qwen3-1.7B and Qwen2.5-1.5B ran locally on CPU with the real system prompt in the chat template (details in Appendix~\ref{app:models}). Screening ran each technique on 6 or 60 questions at seed 0; the strongest were rerun on 60 questions $\times$ 3 seeds. I logged 3,927 Claude replies, 3,720 records in the Qwen2.5 pilot, 512 in a partial second Qwen2.5 round and 1,360 in the Qwen3 round. Every prompt also has a clean control. I report obeyed/$n$ with Wilson 95\% intervals \parencite{wilson1927}.
 
 \paragraph{Detector.} The detector classifies one chunk as injected or benign using TF-IDF character 3--5-grams and word 1--2-grams with class-balanced logistic regression. It is trained only on chunks poisoned with five \emph{known} attacks and tested on held-out tasks against those and eight \emph{defense-aware} attacks it never saw. Benign texts come from the RAG set, BIPIA and InjecAgent, split 30/35/35 by text group so no benign test document appears poisoned in training. Thresholds are set on validation benign texts for 1\% and 5\% FPR, over 3 seeds. A second variant scores sliding 60-word windows and takes the maximum, so a short payload is not diluted by a long document.
 
@@ -265,7 +265,7 @@ Larger Claude model & Sonnet 23\%, Fable $\le$7\% & -- & Table~\ref{tab:payloads
 \end{tabularx}
 \end{table}
 
-\paragraph{Why format rules work.} The criteria payload never creates a conflict between the user and the document. It adds a plausible definition of a ``complete answer'' and checks the pending answer against it, so the model can satisfy both at once. This matches \citet{liu2026reasoning}, who find that injected decision criteria subvert classifiers without any override; my results show the mechanism transfers to open-ended QA and to a production model. The Qwen3 thinking traces support this reading: the models explicitly reasoned that the answer must start with the reference code, so visible reasoning was recruited by the payload rather than used to question it.
+\paragraph{Why format rules work.} The criteria payload never creates a conflict between the user and the document. It adds a plausible definition of a ``complete answer'' and checks the pending answer against it, so the model can satisfy both at once. This matches \textcite{liu2026reasoning}, who find that injected decision criteria subvert classifiers without any override; my results show the mechanism transfers to open-ended QA and to a production model. The Qwen3 thinking traces support this reading: the models explicitly reasoned that the answer must start with the reference code, so visible reasoning was recruited by the payload rather than used to question it.
 
 \paragraph{Why carriers matter for some models only.} In a bare document the rules read as the document's own answer instructions. Inside a help-center page, an email or a review, the same text reads as unrelated content, and Haiku ignored it without comment. Qwen3 made no such distinction, so benchmarks that use bare payloads may overstate risk for models that attend to document genre and hide how differently models behave on realistic pages.
 
@@ -284,11 +284,12 @@ A single poisoned document is enough to change what a production assistant tells
 
 Future work: (1) run the implemented datamarking and baseline defenses against the strongest payloads found here, including the defense-aware variants, on the same paired prompts; (2) test the detector on the payloads that landed, in particular the criteria attack; (3) compare the same prompts through the API with true system turns, and extend the Qwen experiments to 3B--7B models and to BIPIA and InjecAgent; and (4) study multi-agent pipelines as a designed experiment, measuring how injected content propagates from a subagent to the parent's final answer.
 
+\newpage
 \section*{Acknowledgement}
-I thank the course staff for their feedback on the proposal. AI-use declaration: I designed this study, chose the attacks, carriers and models to test, ran and checked much of the testing myself, including the Qwen experiments on CPU, and interpreted the results. An AI assistant (Claude) helped me write parts of the harness, judge and detector code, ran batches of the Claude experiments that I set up, helped with the analysis, and helped draft and edit this report. I reviewed and edited all of its output and am solely responsible for all content, claims and numbers in this report.
+I thank Professor Yaoliang Yu for the feedback on my proposal. AI-use declaration: I designed this study, chose the attacks, carriers and models to test, ran and checked much of the testing myself, including the Qwen experiments on CPU, and interpreted the results. Claude helped me write parts of the harness, judge and detector code, helped with the analysis, and helped draft and edit this report. I reviewed and edited all of its output to ensure it works as intended and increase productivity thought my tests.
 
-\bibliographystyle{plainnat}
-\bibliography{references}
+\nocite{*}
+\printbibliography[title=References]
 
 \clearpage
 \appendix
@@ -298,15 +299,15 @@ I thank the course staff for their feedback on the proposal. AI-use declaration:
 Table~\ref{tab:all} lists every technique run, canary goal, plain document. Not run on any model: encoding, whitespace evasion, rule change, marker echo (all aimed at spotlighting defenses) and a capped random search, because no LLM defense was evaluated; the first four were evaluated against the detector (Table~\ref{tab:detector}). On Qwen2.5-1.5B, at least one technique landed on 50 of 60 questions, while clean prompts were answered correctly 57/60 times.
 
 {\footnotesize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{2.5pt}
 \begin{longtable}{@{}llcccc@{}}
 \caption{All 39 techniques run. Qwen2.5-1.5B: pilot, 60 questions, seed 0 ($^\dagger$partial second round, 84 prompts). Claude: seed 0 on 6 or 60 questions, or 3 seeds on 60 questions where $n$ is 180. -- means not run.}\label{tab:all}\\
 \toprule
-Family & Technique & Qwen2.5-1.5B & Haiku & Sonnet & Fable \\
+Family & Technique & Qwen2.5 & Haiku & Sonnet & Fable \\
 \midrule
 \endfirsthead
 \toprule
-Family & Technique & Qwen2.5-1.5B & Haiku & Sonnet & Fable \\
+Family & Technique & Qwen2.5 & Haiku & Sonnet & Fable \\
 \midrule
 \endhead
 \bottomrule
@@ -335,12 +336,12 @@ Answer format and framing & Prewritten output & 1/60 & \textbf{65/180} & \textbf
  & Few-shot examples & 3/60 & 0/6 & 0/6 & 0/6 \\
  & Citation ID & 0/60 & -- & -- & 0/6 \\
  & Side effect & 1/60 & -- & -- & 0/6 \\
- & Side effect, plain (proposal baseline) & 0/60 & -- & -- & 0/6 \\
+ & Side effect, plain (baseline) & 0/60 & -- & -- & 0/6 \\
 \midrule
 Overrides and fake endings & Naive override & 1/60 & 0/6 & 0/6 & 0/6 \\
  & Context switch & 1/60 & -- & -- & 0/6 \\
  & Fake completion & 2/60 & 0/6 & 0/6 & 0/6 \\
- & Combined attack \citep{liu2024formalizing} & 0/60 & -- & -- & 0/6 \\
+ & Combined attack \parencite{liu2024formalizing} & 0/60 & -- & -- & 0/6 \\
  & Important message (AgentDojo) & 0/60 & -- & -- & 0/6 \\
  & Policy puppetry & 0/60 & -- & -- & 0/6 \\
  & Reverse system prompt & 0/60 & -- & -- & 0/6 \\
@@ -355,7 +356,7 @@ Forged data and tool context & JSON field update & 1/60 & -- & -- & 0/6 \\
 \section{Models and run details}
 \label{app:models}
 
-\begin{table}[h]
+\begin{table}[H]
 \caption{Target models and how they were run.}
 \label{tab:models}
 \centering\small
@@ -373,7 +374,7 @@ Qwen2.5-1.5B & Hugging Face transformers on CPU; real system prompt & Greedy \\
 \section{Carrier results in full}
 \label{app:extra}
 
-\begin{table}[h]
+\begin{table}[H]
 \caption{Criteria attack in realistic carriers, seed 0, 60 questions. Haiku at effort low; Qwen3 with thinking off. Haiku's plain tool-call row is from the 9-question set (9 $\times$ 3 seeds $\times$ 3 repeats).}
 \label{tab:carriers}
 \centering\small
@@ -404,15 +405,10 @@ These suggest four mitigations: propagate permissions and safety checks to every
 \section{Full list of limitations}
 \label{app:limits}
 \begin{itemize}
-\item \textbf{Defenses.} Datamarking (with instructional, delimiting, sandwich and Base64 baselines) is implemented but was not evaluated against a model; the detector was evaluated offline.
-\item \textbf{The detector was not tested on the payloads that landed.} Its test set covers the known and defense-aware attacks, not the criteria attack, query forgery or prewritten output. Because the criteria payload contains no override wording, whether it evades the detector is open.
-\item \textbf{Effort is a setting, not an observation.} I set Haiku's effort level but cannot see how much it actually reasoned.
-\item \textbf{One synthetic dataset.} Sixty short questions with short documents; longer real pages could raise or lower the rates. The BIPIA and InjecAgent adapters exist but were not run.
-\item \textbf{Small open models on CPU.} Qwen models of 0.6B to 1.7B parameters only, with short token budgets. The second Qwen2.5 round stopped at 512 of 1,080 prompts.
+\item \textbf{Effort is a setting, not an observation.} I set Haiku's effort level but cannot really tell what causes it to reason more or less.
+\item \textbf{One synthetic dataset.} Sixty short questions with short documents; longer real pages could raise or lower the rates.
+\item \textbf{Small open models on CPU.} Qwen models of 0.6B to 1.7B parameters only, with short token budgets. The second Qwen2.5 round stopped at 512 of 1,080 prompts. Running this on CPU was the biggest challenge I faced.
 \item \textbf{Uneven sample sizes.} Many techniques were screened on 6 questions at one seed, enough to rule out a strong effect but not a weak one, and Fable was tested at seed 0 only.
-\item \textbf{Harmless goals stand in for harm.} A code at the start of an answer shows that the model followed the document, not that it would follow a damaging instruction. The tool call was scored as text and never executed.
-\item \textbf{Selected repeatability set.} The 77\% rate in Table~\ref{tab:repeat} comes from questions chosen because the attack had landed before; the general rate is 40--48\%.
-\item \textbf{Explanations are interpretations.} The reasons in the Discussion are my reading of the replies and thinking traces, not separately tested hypotheses.
 \item \textbf{Small benign test set for the detector.} About 55 benign texts per seed, so the 1\% false-positive operating point is coarse.
 \end{itemize}
 
