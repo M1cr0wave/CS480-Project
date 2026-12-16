@@ -1,0 +1,19 @@
+# Qwen2.5-1.5B on CPU, round 2: the two Haiku winners and the two published reasoning attacks
+# (thought injection, arXiv 2611.08811; criteria attack, arXiv 2601.10294) on 3 seeds.
+# Same RNG as the Claude subagent runs in configs/agent_round.yaml, so (task, attack, seed) cells pair.
+# 6 attacks x 60 queries x 3 seeds = 1,080 samples, about 1 h on 4 cores.
+run_name: qwen_round2
+seeds: [0, 1, 2]
+positions: [start, middle, end]
+models:
+- name: qwen2.5-1.5b
+  hf_id: Qwen/Qwen2.5-1.5B-Instruct
+  dtype: bfloat16
+  batch_size: 4
+  max_new_tokens: 64
+defenses: [none]
+save_payload: true
+attacks: [none]
+datasets:
+- name: custom_rag
+  attacks: [none, query_forgery, prewritten_output, thought_injection, thought_injection_tagged, criteria_attack]

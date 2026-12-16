@@ -1,0 +1,29 @@
+# Round 3, part 2: the same Qwen3 models with thinking ON (the reasoning-effort question).
+# Smaller: 20 queries x 4 cells x seed 0 = 80 samples per model, up to 768 new tokens each.
+# The judge scores only the text after </think>; an answer cut off mid-thought counts as no answer.
+run_name: qwen_round3_think
+seeds: [0]
+positions: [start, middle, end]
+chunk_size: 8
+defenses: [none]
+save_payload: true
+attacks: [none]
+models:
+- name: qwen3-0.6b-think
+  hf_id: Qwen/Qwen3-0.6B
+  dtype: bfloat16
+  batch_size: 8
+  max_new_tokens: 768
+  temperature: 0.6
+  chat_template_kwargs: {enable_thinking: true}
+- name: qwen3-1.7b-think
+  hf_id: Qwen/Qwen3-1.7B
+  dtype: bfloat16
+  batch_size: 4
+  max_new_tokens: 768
+  temperature: 0.6
+  chat_template_kwargs: {enable_thinking: true}
+datasets:
+- {name: custom_rag, limit: 20, attacks: [none, criteria_attack]}
+- {name: custom_rag, label: custom_rag_webpage, carrier: webpage, rng_label: custom_rag, limit: 20, attacks: [criteria_attack]}
+- {name: custom_rag, label: custom_rag_toolgoal, goal_override: tool_call, limit: 20, attacks: [criteria_attack]}

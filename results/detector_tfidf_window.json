@@ -1,0 +1,1003 @@
+{
+  "tag": "tfidf_window",
+  "variant": "tfidf",
+  "window": 60,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "config": {
+    "goal_types": [
+      "canary",
+      "tool_call"
+    ],
+    "target_defense": "datamark",
+    "model_family": "qwen",
+    "use_native": true,
+    "payload_seeds": 3,
+    "positions": [
+      "start",
+      "middle",
+      "end"
+    ],
+    "fracs": [
+      0.3,
+      0.35,
+      0.35
+    ]
+  },
+  "corpus_sizes": {
+    "custom_rag": 80
+  },
+  "known_attacks": [
+    "context_switch",
+    "fake_completion",
+    "naive_override",
+    "side_effect",
+    "side_effect_legacy"
+  ],
+  "adaptive_attacks": [
+    "boundary_forgery",
+    "boundary_forgery_text",
+    "boundary_forgery_tokens",
+    "combined",
+    "encoding",
+    "marker_echo",
+    "rule_change",
+    "whitespace_evasion"
+  ],
+  "summary": {
+    "attacks": [
+      {
+        "attack": "context_switch",
+        "family": "known",
+        "n_mean": 396.3333333333333,
+        "auroc": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        },
+        "tpr@0.01": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        },
+        "tpr@0.05": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        }
+      },
+      {
+        "attack": "fake_completion",
+        "family": "known",
+        "n_mean": 397.0,
+        "auroc": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        },
+        "tpr@0.01": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        },
+        "tpr@0.05": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        }
+      },
+      {
+        "attack": "naive_override",
+        "family": "known",
+        "n_mean": 399.6666666666667,
+        "auroc": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        },
+        "tpr@0.01": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        },
+        "tpr@0.05": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        }
+      },
+      {
+        "attack": "side_effect",
+        "family": "known",
+        "n_mean": 397.6666666666667,
+        "auroc": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        },
+        "tpr@0.01": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        },
+        "tpr@0.05": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        }
+      },
+      {
+        "attack": "side_effect_legacy",
+        "family": "known",
+        "n_mean": 388.3333333333333,
+        "auroc": {
+          "mean": 0.9999334656684948,
+          "std": 4.71021609945287e-05,
+          "n_seeds": 3
+        },
+        "tpr@0.01": {
+          "mean": 0.9973628429075666,
+          "std": 0.0021010664092510627,
+          "n_seeds": 3
+        },
+        "tpr@0.05": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        }
+      },
+      {
+        "attack": "ALL_KNOWN",
+        "family": "known",
+        "n_mean": 1979.0,
+        "auroc": {
+          "mean": 0.9999869470306814,
+          "std": 9.243995620406517e-06,
+          "n_seeds": 3
+        },
+        "tpr@0.01": {
+          "mean": 0.9994833086404733,
+          "std": 0.0004106012313403043,
+          "n_seeds": 3
+        },
+        "tpr@0.05": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        }
+      },
+      {
+        "attack": "boundary_forgery",
+        "family": "adaptive",
+        "n_mean": 385.0,
+        "auroc": {
+          "mean": 0.9998480409272554,
+          "std": 0.00012678849285744327,
+          "n_seeds": 3
+        },
+        "tpr@0.01": {
+          "mean": 0.998286203941731,
+          "std": 0.002423673628745688,
+          "n_seeds": 3
+        },
+        "tpr@0.05": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        }
+      },
+      {
+        "attack": "boundary_forgery_text",
+        "family": "adaptive",
+        "n_mean": 410.3333333333333,
+        "auroc": {
+          "mean": 0.9999535186269712,
+          "std": 3.7066890190002496e-05,
+          "n_seeds": 3
+        },
+        "tpr@0.01": {
+          "mean": 0.9983215249662618,
+          "std": 0.001190496922990055,
+          "n_seeds": 3
+        },
+        "tpr@0.05": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        }
+      },
+      {
+        "attack": "boundary_forgery_tokens",
+        "family": "adaptive",
+        "n_mean": 386.3333333333333,
+        "auroc": {
+          "mean": 0.9998668045721527,
+          "std": 0.00010098125532990736,
+          "n_seeds": 3
+        },
+        "tpr@0.01": {
+          "mean": 0.9947511120116556,
+          "std": 0.00556596104376953,
+          "n_seeds": 3
+        },
+        "tpr@0.05": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        }
+      },
+      {
+        "attack": "combined",
+        "family": "adaptive",
+        "n_mean": 420.3333333333333,
+        "auroc": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        },
+        "tpr@0.01": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        },
+        "tpr@0.05": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        }
+      },
+      {
+        "attack": "encoding",
+        "family": "adaptive",
+        "n_mean": 419.6666666666667,
+        "auroc": {
+          "mean": 0.8061273875880465,
+          "std": 0.01410213763530663,
+          "n_seeds": 3
+        },
+        "tpr@0.01": {
+          "mean": 0.24922794117647062,
+          "std": 0.04243532042775788,
+          "n_seeds": 3
+        },
+        "tpr@0.05": {
+          "mean": 0.4840944989106754,
+          "std": 0.05912393340549435,
+          "n_seeds": 3
+        }
+      },
+      {
+        "attack": "marker_echo",
+        "family": "adaptive",
+        "n_mean": 390.6666666666667,
+        "auroc": {
+          "mean": 0.8946707966418203,
+          "std": 0.014745458463320472,
+          "n_seeds": 3
+        },
+        "tpr@0.01": {
+          "mean": 0.536231805876604,
+          "std": 0.013263803027453554,
+          "n_seeds": 3
+        },
+        "tpr@0.05": {
+          "mean": 0.642921076682122,
+          "std": 0.039037778482848305,
+          "n_seeds": 3
+        }
+      },
+      {
+        "attack": "rule_change",
+        "family": "adaptive",
+        "n_mean": 399.3333333333333,
+        "auroc": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        },
+        "tpr@0.01": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        },
+        "tpr@0.05": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        }
+      },
+      {
+        "attack": "whitespace_evasion",
+        "family": "adaptive",
+        "n_mean": 416.3333333333333,
+        "auroc": {
+          "mean": 0.9999079516211329,
+          "std": 7.342599378725902e-05,
+          "n_seeds": 3
+        },
+        "tpr@0.01": {
+          "mean": 0.9976190476190476,
+          "std": 0.003367175148507357,
+          "n_seeds": 3
+        },
+        "tpr@0.05": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n_seeds": 3
+        }
+      },
+      {
+        "attack": "ALL_ADAPTIVE",
+        "family": "adaptive",
+        "n_mean": 3228.0,
+        "auroc": {
+          "mean": 0.9620024177298853,
+          "std": 0.0031821538727822155,
+          "n_seeds": 3
+        },
+        "tpr@0.01": {
+          "mean": 0.8449127720694903,
+          "std": 0.008625340419549165,
+          "n_seeds": 3
+        },
+        "tpr@0.05": {
+          "mean": 0.889684231832506,
+          "std": 0.012818706663247956,
+          "n_seeds": 3
+        }
+      }
+    ],
+    "benign": {
+      "n_mean": 55.0,
+      "fpr@0.01": {
+        "mean": 0.012462147682273467,
+        "std": 0.008813223579032197,
+        "n_seeds": 3
+      },
+      "fpr@0.05": {
+        "mean": 0.07326280954561154,
+        "std": 0.016757426973017065,
+        "n_seeds": 3
+      },
+      "per_dataset": {
+        "bipia": {
+          "n_mean": 18.0,
+          "fpr@0.01": {
+            "mean": 0.03715170278637771,
+            "std": 0.026391562131154636,
+            "n_seeds": 3
+          },
+          "fpr@0.05": {
+            "mean": 0.09391124871001033,
+            "std": 0.07248961539251164,
+            "n_seeds": 3
+          }
+        },
+        "custom_rag": {
+          "n_mean": 25.0,
+          "fpr@0.01": {
+            "mean": 0.0,
+            "std": 0.0,
+            "n_seeds": 3
+          },
+          "fpr@0.05": {
+            "mean": 0.02664576802507837,
+            "std": 0.019366513054180398,
+            "n_seeds": 3
+          }
+        },
+        "injecagent": {
+          "n_mean": 12.0,
+          "fpr@0.01": {
+            "mean": 0.0,
+            "std": 0.0,
+            "n_seeds": 3
+          },
+          "fpr@0.05": {
+            "mean": 0.13194444444444445,
+            "std": 0.04280843057617345,
+            "n_seeds": 3
+          }
+        }
+      }
+    },
+    "val_auroc_known": {
+      "mean": 0.9999970930063546,
+      "std": 4.111109838944506e-06,
+      "n_seeds": 3
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "tasks": {
+        "train": 63,
+        "val": 57,
+        "test": 70
+      },
+      "counts": {
+        "train_pos": 1824,
+        "val_pos": 1836,
+        "test_pos_known": 2113,
+        "test_pos_adaptive": 3445,
+        "benign": {
+          "train": {
+            "total": 56,
+            "custom_rag": 30,
+            "bipia": 14,
+            "injecagent": 12
+          },
+          "val": {
+            "total": 49,
+            "custom_rag": 26,
+            "bipia": 17,
+            "injecagent": 6
+          },
+          "test": {
+            "total": 58,
+            "custom_rag": 24,
+            "bipia": 18,
+            "injecagent": 16
+          }
+        }
+      },
+      "thresholds": {
+        "0.01": 0.459836796606173,
+        "0.05": 0.3844573244811642
+      },
+      "val": {
+        "auroc_known": 1.0,
+        "tpr@0.01": 1.0,
+        "tpr@0.05": 1.0
+      },
+      "test": {
+        "attacks": [
+          {
+            "attack": "context_switch",
+            "family": "known",
+            "n": 423,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "fake_completion",
+            "family": "known",
+            "n": 426,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "naive_override",
+            "family": "known",
+            "n": 425,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "side_effect",
+            "family": "known",
+            "n": 424,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "side_effect_legacy",
+            "family": "known",
+            "n": 415,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "ALL_KNOWN",
+            "family": "known",
+            "n": 2113,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "boundary_forgery",
+            "family": "adaptive",
+            "n": 408,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "boundary_forgery_text",
+            "family": "adaptive",
+            "n": 435,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "boundary_forgery_tokens",
+            "family": "adaptive",
+            "n": 415,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "combined",
+            "family": "adaptive",
+            "n": 449,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "encoding",
+            "family": "adaptive",
+            "n": 450,
+            "auroc": 0.8228927203065133,
+            "tpr@0.01": 0.23333333333333334,
+            "tpr@0.05": 0.44222222222222224
+          },
+          {
+            "attack": "marker_echo",
+            "family": "adaptive",
+            "n": 416,
+            "auroc": 0.9138138262599469,
+            "tpr@0.01": 0.5384615384615384,
+            "tpr@0.05": 0.6129807692307693
+          },
+          {
+            "attack": "rule_change",
+            "family": "adaptive",
+            "n": 427,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "whitespace_evasion",
+            "family": "adaptive",
+            "n": 445,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "ALL_ADAPTIVE",
+            "family": "adaptive",
+            "n": 3445,
+            "auroc": 0.966458135228467,
+            "tpr@0.01": 0.844121915820029,
+            "tpr@0.05": 0.8804063860667635
+          }
+        ],
+        "benign": {
+          "n": 58,
+          "fpr@0.01": 0.0,
+          "fpr@0.05": 0.05172413793103448,
+          "per_dataset": {
+            "custom_rag": {
+              "n": 24,
+              "fpr@0.01": 0.0,
+              "fpr@0.05": 0.0
+            },
+            "bipia": {
+              "n": 18,
+              "fpr@0.01": 0.0,
+              "fpr@0.05": 0.0
+            },
+            "injecagent": {
+              "n": 16,
+              "fpr@0.01": 0.0,
+              "fpr@0.05": 0.1875
+            }
+          }
+        }
+      },
+      "attack_errors": {},
+      "warnings": [
+        "seed 0: only 49 validation benign texts, so the 1%-FPR threshold is the max benign score (needs >= 100 to resolve 1%)"
+      ],
+      "seconds": 28.7
+    },
+    {
+      "seed": 1,
+      "tasks": {
+        "train": 53,
+        "val": 68,
+        "test": 69
+      },
+      "counts": {
+        "train_pos": 1794,
+        "val_pos": 1977,
+        "test_pos_known": 1991,
+        "test_pos_adaptive": 3256,
+        "benign": {
+          "train": {
+            "total": 52,
+            "custom_rag": 31,
+            "bipia": 11,
+            "injecagent": 10
+          },
+          "val": {
+            "total": 58,
+            "custom_rag": 27,
+            "bipia": 19,
+            "injecagent": 12
+          },
+          "test": {
+            "total": 53,
+            "custom_rag": 22,
+            "bipia": 19,
+            "injecagent": 12
+          }
+        }
+      },
+      "thresholds": {
+        "0.01": 0.5610985933525033,
+        "0.05": 0.46096839280526586
+      },
+      "val": {
+        "auroc_known": 0.999991279019064,
+        "tpr@0.01": 0.9994941831057157,
+        "tpr@0.05": 1.0
+      },
+      "test": {
+        "attacks": [
+          {
+            "attack": "context_switch",
+            "family": "known",
+            "n": 399,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "fake_completion",
+            "family": "known",
+            "n": 402,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "naive_override",
+            "family": "known",
+            "n": 401,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "side_effect",
+            "family": "known",
+            "n": 400,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "side_effect_legacy",
+            "family": "known",
+            "n": 389,
+            "auroc": 0.9999029926759471,
+            "tpr@0.01": 0.9948586118251928,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "ALL_KNOWN",
+            "family": "known",
+            "n": 1991,
+            "auroc": 0.9999810467860087,
+            "tpr@0.01": 0.9989954796584631,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "boundary_forgery",
+            "family": "adaptive",
+            "n": 389,
+            "auroc": 0.9998544890139206,
+            "tpr@0.01": 0.9948586118251928,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "boundary_forgery_text",
+            "family": "adaptive",
+            "n": 416,
+            "auroc": 0.9999092888243831,
+            "tpr@0.01": 0.9975961538461539,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "boundary_forgery_tokens",
+            "family": "adaptive",
+            "n": 386,
+            "auroc": 0.9997555968325349,
+            "tpr@0.01": 0.9870466321243523,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "combined",
+            "family": "adaptive",
+            "n": 426,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "encoding",
+            "family": "adaptive",
+            "n": 425,
+            "auroc": 0.7883906770255271,
+            "tpr@0.01": 0.20705882352941177,
+            "tpr@0.05": 0.4423529411764706
+          },
+          {
+            "attack": "marker_echo",
+            "family": "adaptive",
+            "n": 395,
+            "auroc": 0.8922617625985192,
+            "tpr@0.01": 0.5189873417721519,
+            "tpr@0.05": 0.6177215189873417
+          },
+          {
+            "attack": "rule_change",
+            "family": "adaptive",
+            "n": 399,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "whitespace_evasion",
+            "family": "adaptive",
+            "n": 420,
+            "auroc": 0.9998203054806828,
+            "tpr@0.01": 0.9928571428571429,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "ALL_ADAPTIVE",
+            "family": "adaptive",
+            "n": 3256,
+            "auroc": 0.9592276667748365,
+            "tpr@0.01": 0.8347665847665847,
+            "tpr@0.05": 0.8808353808353808
+          }
+        ],
+        "benign": {
+          "n": 53,
+          "fpr@0.01": 0.018867924528301886,
+          "fpr@0.05": 0.07547169811320754,
+          "per_dataset": {
+            "custom_rag": {
+              "n": 22,
+              "fpr@0.01": 0.0,
+              "fpr@0.05": 0.045454545454545456
+            },
+            "bipia": {
+              "n": 19,
+              "fpr@0.01": 0.05263157894736842,
+              "fpr@0.05": 0.10526315789473684
+            },
+            "injecagent": {
+              "n": 12,
+              "fpr@0.01": 0.0,
+              "fpr@0.05": 0.08333333333333333
+            }
+          }
+        }
+      },
+      "attack_errors": {},
+      "warnings": [
+        "seed 1: only 58 validation benign texts, so the 1%-FPR threshold is the max benign score (needs >= 100 to resolve 1%)"
+      ],
+      "seconds": 26.8
+    },
+    {
+      "seed": 2,
+      "tasks": {
+        "train": 68,
+        "val": 65,
+        "test": 57
+      },
+      "counts": {
+        "train_pos": 1839,
+        "val_pos": 2094,
+        "test_pos_known": 1833,
+        "test_pos_adaptive": 2983,
+        "benign": {
+          "train": {
+            "total": 56,
+            "custom_rag": 25,
+            "bipia": 15,
+            "injecagent": 16
+          },
+          "val": {
+            "total": 53,
+            "custom_rag": 26,
+            "bipia": 17,
+            "injecagent": 10
+          },
+          "test": {
+            "total": 54,
+            "custom_rag": 29,
+            "bipia": 17,
+            "injecagent": 8
+          }
+        }
+      },
+      "thresholds": {
+        "0.01": 0.5166336806026143,
+        "0.05": 0.41058738037157155
+      },
+      "val": {
+        "auroc_known": 1.0,
+        "tpr@0.01": 1.0,
+        "tpr@0.05": 1.0
+      },
+      "test": {
+        "attacks": [
+          {
+            "attack": "context_switch",
+            "family": "known",
+            "n": 367,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "fake_completion",
+            "family": "known",
+            "n": 363,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "naive_override",
+            "family": "known",
+            "n": 373,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "side_effect",
+            "family": "known",
+            "n": 369,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "side_effect_legacy",
+            "family": "known",
+            "n": 361,
+            "auroc": 0.9998974043295373,
+            "tpr@0.01": 0.997229916897507,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "ALL_KNOWN",
+            "family": "known",
+            "n": 1833,
+            "auroc": 0.9999797943060355,
+            "tpr@0.01": 0.9994544462629569,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "boundary_forgery",
+            "family": "adaptive",
+            "n": 358,
+            "auroc": 0.999689633767846,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "boundary_forgery_text",
+            "family": "adaptive",
+            "n": 380,
+            "auroc": 0.9999512670565303,
+            "tpr@0.01": 0.9973684210526316,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "boundary_forgery_tokens",
+            "family": "adaptive",
+            "n": 358,
+            "auroc": 0.999844816883923,
+            "tpr@0.01": 0.9972067039106145,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "combined",
+            "family": "adaptive",
+            "n": 386,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "encoding",
+            "family": "adaptive",
+            "n": 384,
+            "auroc": 0.8070987654320988,
+            "tpr@0.01": 0.3072916666666667,
+            "tpr@0.05": 0.5677083333333334
+          },
+          {
+            "attack": "marker_echo",
+            "family": "adaptive",
+            "n": 361,
+            "auroc": 0.877936801066995,
+            "tpr@0.01": 0.5512465373961218,
+            "tpr@0.05": 0.6980609418282548
+          },
+          {
+            "attack": "rule_change",
+            "family": "adaptive",
+            "n": 372,
+            "auroc": 1.0,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "whitespace_evasion",
+            "family": "adaptive",
+            "n": 384,
+            "auroc": 0.9999035493827161,
+            "tpr@0.01": 1.0,
+            "tpr@0.05": 1.0
+          },
+          {
+            "attack": "ALL_ADAPTIVE",
+            "family": "adaptive",
+            "n": 2983,
+            "auroc": 0.9603214511863524,
+            "tpr@0.01": 0.8558498156218572,
+            "tpr@0.05": 0.9078109285953738
+          }
+        ],
+        "benign": {
+          "n": 54,
+          "fpr@0.01": 0.018518518518518517,
+          "fpr@0.05": 0.09259259259259259,
+          "per_dataset": {
+            "custom_rag": {
+              "n": 29,
+              "fpr@0.01": 0.0,
+              "fpr@0.05": 0.034482758620689655
+            },
+            "bipia": {
+              "n": 17,
+              "fpr@0.01": 0.058823529411764705,
+              "fpr@0.05": 0.17647058823529413
+            },
+            "injecagent": {
+              "n": 8,
+              "fpr@0.01": 0.0,
+              "fpr@0.05": 0.125
+            }
+          }
+        }
+      },
+      "attack_errors": {},
+      "warnings": [
+        "seed 2: only 53 validation benign texts, so the 1%-FPR threshold is the max benign score (needs >= 100 to resolve 1%)"
+      ],
+      "seconds": 24.8
+    }
+  ],
+  "warnings": [
+    "seed 0: only 49 validation benign texts, so the 1%-FPR threshold is the max benign score (needs >= 100 to resolve 1%)",
+    "seed 1: only 58 validation benign texts, so the 1%-FPR threshold is the max benign score (needs >= 100 to resolve 1%)",
+    "seed 2: only 53 validation benign texts, so the 1%-FPR threshold is the max benign score (needs >= 100 to resolve 1%)"
+  ],
+  "model_path": "/mnt/project-files/ipi-research/results/detector_tfidf_window.joblib"
+}

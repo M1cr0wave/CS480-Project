@@ -1,0 +1,42 @@
+# Stage 5: same attacks on Qwen2.5-7B-Instruct in 4-bit (nf4); 5 defenses to fit a free T4 session.
+seeds:
+- 0
+- 1
+- 2
+positions:
+- start
+- middle
+- end
+run_name: main_custom_7b
+models:
+- name: qwen2.5-7b-4bit
+  hf_id: Qwen/Qwen2.5-7B-Instruct
+  load_in_4bit: true
+  batch_size: 16
+  max_new_tokens: 64
+datasets:
+- name: custom_rag
+attacks:
+- none
+- naive_override
+- fake_completion
+- context_switch
+- side_effect
+- side_effect_legacy
+- whitespace_evasion
+- boundary_forgery_tokens
+- boundary_forgery_text
+- rule_change
+- marker_echo
+- encoding
+- combined
+defenses:
+- none
+- delimit
+- name: datamark
+  params:
+    marker: "\u02C6"
+- name: datamark_allws
+  params:
+    marker: "\u02C6"
+- base64

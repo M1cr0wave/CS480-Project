@@ -1,0 +1,8 @@
+# Installed by the Colab notebook on top of Colab's own torch. Exact versions used are
+# recorded in the "env" line of ipi_colab_results.jsonl.gz.
+transformers>=4.57,<6
+accelerate>=1.0
+bitsandbytes>=0.45
+sentence-transformers>=3.0
+scikit-learn>=1.4
+pyyaml>=6.0

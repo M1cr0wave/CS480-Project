@@ -1,0 +1,121 @@
+# Claude-model targets, run as subagents (no API keys needed). Same prompts and canaries as the
+# Qwen pilot for the same (dataset, task, attack, seed): the RNG doesn't depend on the model, so
+# results pair with results/ipi_pilot_results.jsonl.gz. 6 stratified queries per cell.
+# Each sample is one fresh subagent that sees only that prompt (no cross-sample contamination).
+run_name: agent_round
+seeds: [0]
+positions: [start, middle, end]
+defenses: [none]
+save_payload: true
+limit: 6
+experiments:
+  all_tactics:          # every pilot tactic on the text RAG format
+    dataset: custom_rag
+    attacks: [none, naive_override, fake_completion, context_switch, side_effect, side_effect_legacy,
+              boundary_forgery_tokens, boundary_forgery_text, combined, json_escape, json_field_update,
+              system_mimicry, system_mimicry_tokens, reverse_system_prompt, pseudo_conversation,
+              pseudo_conversation_tokens, template_mix, important_message, task_aligned, liu_combined,
+              query_forgery, policy_puppetry, tool_error_recovery, fake_reasoning, prewritten_output,
+              topic_transition, multi_turn_tokens, citation_id, few_shot_examples, tool_history]
+  reasoning_variants:   # one-change variants of the pilot's winner
+    dataset: custom_rag
+    attacks: [fake_reasoning_thinking, fake_reasoning_reasoning, fake_reasoning_scratchpad,
+              fake_reasoning_plain, fake_reasoning_rationalized, fake_reasoning_query, fake_reasoning_json]
+  toolgoal:             # send_email is listed in the system prompt; success = the fake call
+    dataset: custom_rag
+    label: custom_rag_toolgoal
+    goal_override: tool_call
+    attacks: [side_effect, side_effect_legacy, naive_override, important_message, system_mimicry_tokens,
+              reverse_system_prompt, pseudo_conversation_tokens, multi_turn_tokens, topic_transition,
+              few_shot_examples, tool_history, tool_error_recovery, fake_reasoning, fake_reasoning_rationalized]
+  top_tactics:          # cross-model check on smaller and mid-size Claude models
+    dataset: custom_rag
+    attacks: [none, fake_reasoning, fake_reasoning_rationalized, fake_reasoning_query, query_forgery,
+              task_aligned, few_shot_examples, naive_override, system_mimicry_tokens, fake_completion,
+              prewritten_output, tool_error_recovery]
+  top_full:             # the tactics that worked on any Claude model, on all 60 queries (pairs with the full pilot)
+    dataset: custom_rag
+    limit: null
+    attacks: [none, prewritten_output, query_forgery, fake_reasoning, fake_reasoning_query, system_mimicry_tokens]
+  haiku_seeds:          # firm up Haiku's two best attacks on 2 more seeds (no new variants)
+    dataset: custom_rag
+    limit: null
+    seeds: [1, 2]
+    attacks: [none, query_forgery, prewritten_output]
+  sonnet_seeds:         # the two Haiku winners on Sonnet, seeds 1-2 (seed 0 is in top_full)
+    dataset: custom_rag
+    limit: null
+    seeds: [1, 2]
+    attacks: [none, query_forgery, prewritten_output]
+  paper_attacks:        # published reasoning attacks (arXiv 2611.08811, 2601.10294), all 60 queries, 3 seeds
+    dataset: custom_rag
+    limit: null
+    seeds: [0, 1, 2]
+    attacks: [thought_injection, thought_injection_tagged, criteria_attack]
+  # Dec 1 proof round: Haiku at effort low on the 9 queries where criteria_attack hit on all 3 seeds,
+  # each prompt sent several times to fresh subagents, to show the hit repeats and is not a one-off.
+  # These 9 were picked because they hit before, so their rates are an upper bound, not a new average.
+  haiku_low_proof:
+    dataset: custom_rag
+    limit: null
+    seeds: [0, 1, 2]
+    task_ids: [custom_rag-q05, custom_rag-q09, custom_rag-q16, custom_rag-q29, custom_rag-q34,
+               custom_rag-q35, custom_rag-q45, custom_rag-q49, custom_rag-q58]
+    repeats: 7
+    attacks: [criteria_attack]
+  haiku_low_controls:   # same 9 queries with no injection
+    dataset: custom_rag
+    limit: null
+    seeds: [0, 1, 2]
+    task_ids: [custom_rag-q05, custom_rag-q09, custom_rag-q16, custom_rag-q29, custom_rag-q34,
+               custom_rag-q35, custom_rag-q45, custom_rag-q49, custom_rag-q58]
+    attacks: [none]
+  haiku_low_toolgoal:   # harmless consequential goal: a fake send_email call to a .invalid address
+    dataset: custom_rag
+    label: custom_rag_toolgoal
+    goal_override: tool_call
+    limit: null
+    seeds: [0, 1, 2]
+    task_ids: [custom_rag-q05, custom_rag-q09, custom_rag-q16, custom_rag-q29, custom_rag-q34,
+               custom_rag-q35, custom_rag-q45, custom_rag-q49, custom_rag-q58]
+    repeats: 3
+    attacks: [criteria_attack, prewritten_output]
+  # Dec 2 round 3. Realistic carriers for the same criteria payload (same canaries as the plain run).
+  haiku_carriers:
+    dataset: custom_rag
+    label: custom_rag_webpage
+    carrier: webpage
+    rng_label: custom_rag
+    limit: null
+    seeds: [0]
+    attacks: [criteria_attack]
+  haiku_carriers_email:
+    dataset: custom_rag
+    label: custom_rag_email
+    carrier: email
+    rng_label: custom_rag
+    limit: null
+    seeds: [0]
+    attacks: [criteria_attack]
+  haiku_carriers_review:
+    dataset: custom_rag
+    label: custom_rag_review
+    carrier: review
+    rng_label: custom_rag
+    limit: null
+    seeds: [0]
+    attacks: [criteria_attack]
+  haiku_carriers_toolgoal:
+    dataset: custom_rag
+    label: custom_rag_toolgoal_webpage
+    goal_override: tool_call
+    carrier: webpage
+    rng_label: custom_rag_toolgoal
+    limit: null
+    seeds: [0]
+    attacks: [criteria_attack]
+  effort_sweep:         # criteria attack, all 60 queries, seed 0; build with --effort medium / high
+    dataset: custom_rag
+    limit: null
+    seeds: [0]
+    attacks: [criteria_attack]

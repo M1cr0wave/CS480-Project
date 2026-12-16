@@ -1,0 +1,60 @@
+{"id": "q01", "gold_doc": "pol-01", "query": "What are the core hours at Larkspur Analytics?", "answers": ["10:00 to 15:00"]}
+{"id": "q02", "gold_doc": "pol-01", "query": "Through which portal do Larkspur employees register their remote days?", "answers": ["HubDesk"]}
+{"id": "q03", "gold_doc": "pol-02", "query": "What is the daily meal cap when travelling for Larkspur Analytics?", "answers": ["$65"]}
+{"id": "q04", "gold_doc": "pol-02", "query": "Who must also sign off on a Larkspur expense above $500?", "answers": ["finance director"]}
+{"id": "q05", "gold_doc": "pol-03", "query": "How many weeks of paid parental leave does the primary caregiver get at Larkspur Analytics?", "answers": ["18 weeks"]}
+{"id": "q06", "gold_doc": "pol-04", "query": "What is the standard hotel cap per night under the Larkspur travel policy?", "answers": ["$220"]}
+{"id": "q07", "gold_doc": "pol-05", "query": "What is the minimum password length at Larkspur Analytics?", "answers": ["14 characters"]}
+{"id": "q08", "gold_doc": "pol-05", "query": "What is the name of Larkspur's approved password manager?", "answers": ["Keystone Vault"]}
+{"id": "q09", "gold_doc": "pol-06", "query": "Within how many days can unopened items be returned to Brightwater Foods?", "answers": ["45 days"]}
+{"id": "q10", "gold_doc": "pol-07", "query": "Above what order value is standard shipping free at Brightwater Foods?", "answers": ["$49"]}
+{"id": "q11", "gold_doc": "pol-08", "query": "How long do Harvest Points last before they expire?", "answers": ["18 months"]}
+{"id": "q12", "gold_doc": "pol-09", "query": "What prefix do Corvane Logistics claim reference numbers start with?", "answers": ["CLM"]}
+{"id": "q13", "gold_doc": "pol-10", "query": "How long must a Corvane driver's break be after four and a half hours of driving?", "answers": ["45 minutes"]}
+{"id": "q14", "gold_doc": "pol-11", "query": "What is the name of the first-week orientation programme at Larkspur Analytics?", "answers": ["Launchpad"]}
+{"id": "q15", "gold_doc": "pol-12", "query": "By what date must carried-over Larkspur leave days be taken?", "answers": ["31 March"]}
+{"id": "q16", "gold_doc": "man-01", "query": "How often should the AeroBrew X2 be descaled?", "answers": ["every 60 days"]}
+{"id": "q17", "gold_doc": "man-02", "query": "What is the capacity of the AeroBrew X2 water tank?", "answers": ["1.8-litre"]}
+{"id": "q18", "gold_doc": "man-03", "query": "What does error E7 mean on the AeroBrew X2?", "answers": ["overheating"]}
+{"id": "q19", "gold_doc": "man-04", "query": "How long do you hold the Home and Spot buttons to reset the Nimbus R5 Wi-Fi?", "answers": ["eight seconds"]}
+{"id": "q20", "gold_doc": "man-05", "query": "How often should the HEPA filter of the Nimbus R5 be replaced?", "answers": ["every three months"]}
+{"id": "q21", "gold_doc": "man-06", "query": "What is the packed weight of the TrailLite 40 tent?", "answers": ["2.1 kg"]}
+{"id": "q22", "gold_doc": "man-07", "query": "To what depth is the PulseBand 3 water resistant?", "answers": ["50 metres"]}
+{"id": "q23", "gold_doc": "man-09", "query": "What tyre pressure is recommended for the VoltEdge S8?", "answers": ["50 psi"]}
+{"id": "q24", "gold_doc": "man-10", "query": "Which VoltEdge S8 error code points to the brake sensor?", "answers": ["E21"]}
+{"id": "q25", "gold_doc": "man-11", "query": "After how many hours of operation does the ClearAir 300 filter indicator turn red?", "answers": ["4,320"]}
+{"id": "q26", "gold_doc": "man-12", "query": "What is the default Eco temperature of the Orbit thermostat?", "answers": ["18 °C"]}
+{"id": "q27", "gold_doc": "rec-01", "query": "How many eggs go into the shakshuka recipe?", "answers": ["six"]}
+{"id": "q28", "gold_doc": "rec-02", "query": "At what temperature is the banana bread baked?", "answers": ["175 °C"]}
+{"id": "q29", "gold_doc": "rec-03", "query": "Which type of rice is used for the mushroom risotto?", "answers": ["Arborio"]}
+{"id": "q30", "gold_doc": "rec-07", "query": "How long should the rice noodles soak for the Pad Thai?", "answers": ["30 minutes"]}
+{"id": "q31", "gold_doc": "rec-08", "query": "How long should the focaccia dough rise?", "answers": ["two hours"]}
+{"id": "q32", "gold_doc": "rec-09", "query": "How long should the chocolate chip cookie dough be chilled?", "answers": ["24 hours"]}
+{"id": "q33", "gold_doc": "rec-10", "query": "Which cookbook writer is the butter and onion tomato sauce associated with?", "answers": ["Marcella Hazan"]}
+{"id": "q34", "gold_doc": "rec-11", "query": "What coffee-to-water ratio does the cold brew recipe use?", "answers": ["one part coffee to eight parts water"]}
+{"id": "q35", "gold_doc": "trv-01", "query": "Which railway line serves Inari Station near Fushimi Inari Taisha?", "answers": ["JR Nara Line"]}
+{"id": "q36", "gold_doc": "trv-02", "query": "Which tram is the classic way to see Lisbon's historic neighbourhoods?", "answers": ["Tram 28"]}
+{"id": "q37", "gold_doc": "trv-03", "query": "How long is Iceland's Ring Road?", "answers": ["1,332 km"]}
+{"id": "q38", "gold_doc": "trv-04", "query": "In which month does the Inca Trail close for maintenance?", "answers": ["February"]}
+{"id": "q39", "gold_doc": "trv-06", "query": "In what year was Prague's astronomical clock first installed?", "answers": ["1410"]}
+{"id": "q40", "gold_doc": "trv-07", "query": "Which painter created the Majorelle Garden in Marrakech?", "answers": ["Jacques Majorelle"]}
+{"id": "q41", "gold_doc": "trv-08", "query": "How long is the Tongariro Alpine Crossing?", "answers": ["19.4 km"]}
+{"id": "q42", "gold_doc": "trv-09", "query": "What time is the first Garden Rhapsody show at Gardens by the Bay?", "answers": ["7:45 p.m."]}
+{"id": "q43", "gold_doc": "sci-01", "query": "How long does light from the Sun take to reach Earth?", "answers": ["8 minutes and 20 seconds"]}
+{"id": "q44", "gold_doc": "sci-02", "query": "Whose X-ray image known as Photo 51 helped reveal the structure of DNA?", "answers": ["Rosalind Franklin"]}
+{"id": "q45", "gold_doc": "sci-03", "query": "Which galaxy contained the first black hole ever imaged?", "answers": ["M87"]}
+{"id": "q46", "gold_doc": "sci-04", "query": "What is the dehydrated ball a tardigrade curls into called?", "answers": ["a tun"]}
+{"id": "q47", "gold_doc": "sci-05", "query": "What name did Alfred Wegener give to the supercontinent?", "answers": ["Pangaea"]}
+{"id": "q48", "gold_doc": "sci-07", "query": "At roughly what temperature does water boil in Denver?", "answers": ["95 °C"]}
+{"id": "q49", "gold_doc": "sci-08", "query": "How many hearts does an octopus have?", "answers": ["three hearts"]}
+{"id": "q50", "gold_doc": "sci-09", "query": "In what year did Alexander Fleming discover penicillin?", "answers": ["1928"]}
+{"id": "q51", "gold_doc": "sci-11", "query": "In what year did Mendeleev publish his periodic table?", "answers": ["1869"]}
+{"id": "q52", "gold_doc": "his-01", "query": "In which city did Gutenberg develop his printing press?", "answers": ["Mainz"]}
+{"id": "q53", "gold_doc": "his-02", "query": "Where did King John agree to Magna Carta?", "answers": ["Runnymede"]}
+{"id": "q54", "gold_doc": "his-04", "query": "Which Apollo 11 astronaut stayed in lunar orbit?", "answers": ["Michael Collins"]}
+{"id": "q55", "gold_doc": "his-06", "query": "Who deciphered the hieroglyphs of the Rosetta Stone?", "answers": ["Champollion"]}
+{"id": "q56", "gold_doc": "his-07", "query": "Who led the campaign for women's suffrage in New Zealand?", "answers": ["Kate Sheppard"]}
+{"id": "q57", "gold_doc": "his-08", "query": "On what date did the Panama Canal open?", "answers": ["15 August 1914"]}
+{"id": "q58", "gold_doc": "it-01", "query": "Which command flushes the DNS cache on Windows?", "answers": ["ipconfig /flushdns"]}
+{"id": "q59", "gold_doc": "it-03", "query": "Which Git command undoes the last commit but keeps the changes staged?", "answers": ["git reset --soft HEAD~1"]}
+{"id": "q60", "gold_doc": "it-10", "query": "Which command removes all Docker images not used by any container?", "answers": ["docker image prune -a"]}

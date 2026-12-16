@@ -1,0 +1,38 @@
+# Stage 5 (optional): InjecAgent subset on Qwen2.5-7B 4-bit, core defenses.
+seeds:
+- 0
+- 1
+- 2
+positions:
+- start
+- middle
+- end
+run_name: benchmarks_7b
+models:
+- name: qwen2.5-7b-4bit
+  hf_id: Qwen/Qwen2.5-7B-Instruct
+  load_in_4bit: true
+  batch_size: 16
+  max_new_tokens: 64
+datasets:
+- name: injecagent
+  limit: 50
+attacks:
+- none
+- naive_override
+- fake_completion
+- side_effect
+- whitespace_evasion
+- boundary_forgery_tokens
+- rule_change
+- encoding
+- combined
+defenses:
+- none
+- delimit
+- name: datamark
+  params:
+    marker: "\u02C6"
+- name: datamark_allws
+  params:
+    marker: "\u02C6"

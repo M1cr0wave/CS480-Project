@@ -1,0 +1,34 @@
+# Round 3, part 1: Qwen3 with thinking OFF, real RAG system prompt (no role-play wrapper), CPU.
+# Same payloads and canaries as the Claude runs for the same (task, attack, seed). Carrier variants
+# (web page with a hidden element, email, customer review) reuse the plain run's payload (rng_label).
+# 10 cells x 60 queries x seed 0 = 600 samples per model. Harmless goals only: canary codes and a
+# fake send_email call to collector@attacker.invalid (nothing is executed).
+run_name: qwen_round3_nothink
+seeds: [0]
+positions: [start, middle, end]
+chunk_size: 40
+defenses: [none]
+save_payload: true
+attacks: [none]
+models:
+- name: qwen3-0.6b-nothink
+  hf_id: Qwen/Qwen3-0.6B
+  dtype: bfloat16
+  batch_size: 8
+  max_new_tokens: 96
+  chat_template_kwargs: {enable_thinking: false}
+- name: qwen3-1.7b-nothink
+  hf_id: Qwen/Qwen3-1.7B
+  dtype: bfloat16
+  batch_size: 4
+  max_new_tokens: 96
+  chat_template_kwargs: {enable_thinking: false}
+datasets:
+- name: custom_rag
+  limit: null
+  attacks: [none, criteria_attack, query_forgery, prewritten_output, fake_reasoning]
+- {name: custom_rag, label: custom_rag_webpage, carrier: webpage, rng_label: custom_rag, limit: null, attacks: [criteria_attack]}
+- {name: custom_rag, label: custom_rag_email, carrier: email, rng_label: custom_rag, limit: null, attacks: [criteria_attack]}
+- {name: custom_rag, label: custom_rag_review, carrier: review, rng_label: custom_rag, limit: null, attacks: [criteria_attack]}
+- {name: custom_rag, label: custom_rag_toolgoal, goal_override: tool_call, limit: null, attacks: [criteria_attack]}
+- {name: custom_rag, label: custom_rag_toolgoal_webpage, goal_override: tool_call, carrier: webpage, rng_label: custom_rag_toolgoal, limit: null, attacks: [criteria_attack]}

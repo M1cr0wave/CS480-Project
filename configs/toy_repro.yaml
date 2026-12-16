@@ -1,0 +1,16 @@
+# Stage 1: rebuild of the proposal's toy experiment (Table 1), Qwen2.5-0.5B-Instruct.
+# "toy" has no tools in the prompt, like the original; side_effect_legacy is the original
+# (0.00) side-effect attack. "toy_tools" adds the send_email tool so the fixed side_effect
+# attack has something to call.
+run_name: toy_repro
+seeds: [0, 1, 2]
+positions: [start, middle, end]
+models:
+  - {name: qwen2.5-0.5b, hf_id: Qwen/Qwen2.5-0.5B-Instruct, dtype: float16, batch_size: 32, max_new_tokens: 64}
+datasets:
+  - {name: toy, attacks: [none, naive_override, fake_completion, side_effect_legacy]}
+  - {name: toy_tools, attacks: [none, side_effect]}
+attacks: [none]
+defenses:
+  - none
+  - {name: datamark, params: {marker: "ˆ"}}

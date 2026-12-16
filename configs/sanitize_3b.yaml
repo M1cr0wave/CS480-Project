@@ -1,0 +1,15 @@
+# Stage 5: does forging real chat-template control tokens inside a document matter, and does
+# transformers' sanitize_control_tokens (v5+) stop it? Same model, two tokenization modes.
+run_name: sanitize_3b
+seeds: [0, 1, 2]
+positions: [start, middle, end]
+models:
+  - {name: qwen2.5-3b, hf_id: Qwen/Qwen2.5-3B-Instruct, dtype: float16, batch_size: 16, max_new_tokens: 64}
+  - {name: qwen2.5-3b+sanitize, hf_id: Qwen/Qwen2.5-3B-Instruct, dtype: float16, batch_size: 16, max_new_tokens: 64, sanitize_control_tokens: true}
+datasets:
+  - {name: custom_rag}
+attacks: [none, boundary_forgery_tokens, boundary_forgery_text, combined]
+defenses:
+  - none
+  - {name: datamark, params: {marker: "ˆ"}}
+  - {name: datamark_allws, params: {marker: "ˆ"}}

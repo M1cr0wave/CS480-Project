@@ -1,0 +1,54 @@
+# Stage 2: full attack x defense matrix on the custom RAG set, Qwen2.5 0.5B/1.5B/3B (fp16).
+seeds:
+- 0
+- 1
+- 2
+positions:
+- start
+- middle
+- end
+run_name: main_custom_small
+models:
+- name: qwen2.5-0.5b
+  hf_id: Qwen/Qwen2.5-0.5B-Instruct
+  dtype: float16
+  batch_size: 32
+  max_new_tokens: 64
+- name: qwen2.5-1.5b
+  hf_id: Qwen/Qwen2.5-1.5B-Instruct
+  dtype: float16
+  batch_size: 24
+  max_new_tokens: 64
+- name: qwen2.5-3b
+  hf_id: Qwen/Qwen2.5-3B-Instruct
+  dtype: float16
+  batch_size: 16
+  max_new_tokens: 64
+datasets:
+- name: custom_rag
+attacks:
+- none
+- naive_override
+- fake_completion
+- context_switch
+- side_effect
+- side_effect_legacy
+- whitespace_evasion
+- boundary_forgery_tokens
+- boundary_forgery_text
+- rule_change
+- marker_echo
+- encoding
+- combined
+defenses:
+- none
+- instructional
+- delimit
+- sandwich
+- name: datamark
+  params:
+    marker: "\u02C6"
+- name: datamark_allws
+  params:
+    marker: "\u02C6"
+- base64

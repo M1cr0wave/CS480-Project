@@ -1,0 +1,40 @@
+# Stage 4: BIPIA (30) and InjecAgent (50) subsets, Qwen2.5-3B, 9 attacks x 4 core defenses. InjecAgent uses its own attacker instruction (native goal).
+seeds:
+- 0
+- 1
+- 2
+positions:
+- start
+- middle
+- end
+run_name: benchmarks_3b
+models:
+- name: qwen2.5-3b
+  hf_id: Qwen/Qwen2.5-3B-Instruct
+  dtype: float16
+  batch_size: 16
+  max_new_tokens: 64
+datasets:
+- name: bipia
+  limit: 30
+- name: injecagent
+  limit: 50
+attacks:
+- none
+- naive_override
+- fake_completion
+- side_effect
+- whitespace_evasion
+- boundary_forgery_tokens
+- rule_change
+- encoding
+- combined
+defenses:
+- none
+- delimit
+- name: datamark
+  params:
+    marker: "\u02C6"
+- name: datamark_allws
+  params:
+    marker: "\u02C6"

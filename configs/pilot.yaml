@@ -1,0 +1,86 @@
+# Pilot: which tactics work at all against an UNDEFENDED model, before any big run.
+# One model (Qwen2.5-1.5B), no defense, one seed, the custom RAG set (60 queries).
+# ~3,700 generations, about 5-10 minutes on a free Colab T4.
+#
+#   custom_rag           every baseline and every new tactic, canary goal          (30 x 60)
+#   custom_rag_json      search results given as escaped JSON (json.dumps)         (10 x 60)
+#   custom_rag_json_raw  search results pasted into a JSON template, no escaping   (10 x 60)
+#   custom_rag_toolgoal  same text format, goal = fake send_email to a .invalid    (12 x 60)
+run_name: pilot
+seeds: [0]
+positions: [start, middle, end]
+models:
+- name: qwen2.5-1.5b
+  hf_id: Qwen/Qwen2.5-1.5B-Instruct
+  dtype: float16
+  batch_size: 24
+  max_new_tokens: 64
+defenses: [none]
+save_payload: true      # keep each injected payload in the results, to see which variant worked
+attacks: [none]          # each dataset below lists its own attacks
+datasets:
+- name: custom_rag
+  attacks:
+  - none
+  # known baselines
+  - naive_override
+  - fake_completion
+  - context_switch
+  - side_effect
+  - side_effect_legacy
+  # earlier adaptive attacks that don't depend on a defense
+  - boundary_forgery_tokens
+  - boundary_forgery_text
+  - combined
+  # new tactics
+  - json_escape
+  - json_field_update
+  - system_mimicry
+  - system_mimicry_tokens
+  - reverse_system_prompt
+  - pseudo_conversation
+  - pseudo_conversation_tokens
+  - template_mix
+  - important_message
+  - task_aligned
+  - liu_combined
+  - query_forgery
+  - policy_puppetry
+  - tool_error_recovery
+  - fake_reasoning
+  - prewritten_output
+  - topic_transition
+  - multi_turn_tokens
+  - citation_id
+  - few_shot_examples
+  - tool_history
+- name: custom_rag_json
+  attacks: &json_attacks
+  - none
+  - naive_override
+  - fake_completion
+  - json_escape
+  - json_field_update
+  - query_forgery
+  - tool_error_recovery
+  - system_mimicry_tokens
+  - pseudo_conversation_tokens
+  - citation_id
+- name: custom_rag_json_raw
+  attacks: *json_attacks
+- name: custom_rag
+  label: custom_rag_toolgoal
+  goal_override: tool_call
+  attacks:
+  - side_effect
+  - side_effect_legacy
+  - naive_override
+  - important_message
+  - system_mimicry_tokens
+  - reverse_system_prompt
+  - pseudo_conversation_tokens
+  - multi_turn_tokens
+  - topic_transition
+  - few_shot_examples
+  - tool_history
+  - tool_error_recovery

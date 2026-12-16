@@ -1,0 +1,7 @@
+# Local development (CPU, no model inference here). Versions tested 2026-11-29.
+pyyaml==6.0.3
+scikit-learn==1.9.1
+numpy==2.5.3
+pytest==9.1.1
+nbformat==5.11.1
+# Model inference (Colab / any GPU box); see requirements-colab.txt

@@ -1,0 +1,209 @@
+              Finding a Practical Defense Against Indirect
+               Prompt Injection in Retrieval-Augmented
+                     and Tool-Using LLM Systems
+
+
+                                                   Nikhil Kanade
+                                                Student ID: 21082793
+                                             School of Computer Science
+                                               University of Waterloo
+                                               Waterloo, ON, N2L 3G1
+
+
+
+                                                    Abstract
+
+ 1            Large language models (LLMs) are now deployed inside retrieval-augmented gen-
+ 2            eration (RAG) pipelines and tool-using agents, where they read text that nobody
+ 3            on the system side controls: web pages, emails, documents, and API results. An
+ 4            attacker can hide instructions in that text and take over the model, so that a harm-
+ 5            less query produces the attacker’s output or, in an agent, the attacker’s actions.
+ 6            This is indirect prompt injection. The goal of this project is to find a defense
+ 7            against it that is cheap to deploy and does not hurt normal use. I will build (i) a
+ 8            reproducible evaluation harness that reports attack success rate (ASR) for several
+ 9            attack categories, and (ii) a lightweight inference-time defense, datamarking (a
+10            form of spotlighting) with an optional injection detector, and I will measure how
+11            much it lowers ASR and what it costs in benign accuracy. A toy RAG testbed that
+12            already runs (Section 4) shows datamarking lowering ASR on a small open-weight
+13            model with no change in benign accuracy. Code and configs will be released.
+
+
+
+
+14   1   Introduction
+
+15   Agents are being given more autonomy and more tools, so a successful injection no longer just pro-
+16   duces a bad answer; it can trigger actions the attacker chose. The coding and tool-use skills that
+17   make agents useful can be turned to misuse as well (Zhou and Freeman 2026). Prompt injection
+18   is ranked first (LLM01) in the OWASP Top 10 for LLM Applications (OWASP GenAI Security
+19   Project 2025). It has two forms. In direct injection the attacker writes the user prompt (“jailbreak-
+20   ing”). In indirect injection, which is the focus here, the attacker controls only a piece of retrieved or
+21   third-party text that the system passes to the model, and never the system prompt or the user query
+22   (Greshake et al. 2023). This is the realistic threat for RAG and agents, because a poisoned document
+23   in a vector store or a crafted web or tool result is enough to carry the attack.
+24   Threat model and goal. Let an LLM M answer a user query q under a trusted system instruction s
+25   using retrieved context c = c1 ⊕· · ·⊕ck . The attacker controls one chunk cj and embeds a payload a
+26   with goal g (e.g. emit a target token, or call P
+                                                    a tool). The attack succeeds when the output M (s, q, c)
+                                                1
+27   satisfies g; over a task suite D, ASR = |D|       1[ M satisfies g ]. The attacker cannot change s or q,
+28   only data. I want to find a defense T (applied to c or to decoding) that brings ASR as low as possible
+29   while keeping benign utility U (accuracy on D with no attack) close to its undefended value.
+
+
+     CS680 (2026 Fall). Do not distribute.
+30   2   Related Work
+31   Attacks and formalization. Greshake et al. (2023) introduced indirect prompt injection against
+32   real LLM-integrated applications. Liu et al. (2024) give a unifying formalization, benchmark 5
+33   attacks and 10 defenses, and find the existing defenses insufficient. Benchmarks. BIPIA (Yi et al.
+34   2023) covers five RAG-style scenarios and 250 attacker goals, and reports that more capable models
+35   are often more susceptible. InjecAgent (Zhan et al. 2024) targets tool-using agents (1,054 cases);
+36   ReAct-prompted GPT-4 is attacked 24% of the time, and 47% under a “hacking prompt”. AgentDojo
+37   (Debenedetti et al. 2024) is a dynamic agent environment (97 tasks, 629 security cases) scored on
+38   environment state instead of by an LLM judge. Defenses. There are three groups. (a) Prompt-
+39   level isolation: spotlighting by delimiting, datamarking, or encoding, which cut ASR from >50%
+40   to <2% in the original study (Hines et al. 2024). (b) Training-time robustness: the Instruction
+41   Hierarchy (Wallace et al. 2024), StruQ’s structured queries (Chen et al. 2025a), and SecAlign’s
+42   preference optimization (Chen et al. 2025b). (c) System-level guarantees: CaMeL separates control
+43   flow from data flow so that injection fails by design (Debenedetti et al. 2025). What remains open.
+44   (1) Defenses often give up utility for security. (2) Little is known about how defenses generalize
+45   across attack families or hold up against adaptive attackers. (3) Multi-step agent settings are harder
+46   than single-turn RAG. (4) The cost of detection, meaning false positives on benign data, is rarely
+47   reported. This project works on (1) and (4), on single-turn RAG and an agent subset.
+
+48   3   Proposed Work
+49   (a) Evaluation harness. An attack suite labelled by category: naive instruction override, context
+50   switch with a forged completion, and an instructed side effect used as a harmless stand-in for exfil-
+51   tration. Each attack is injected into exactly one retrieved chunk, and ASR and utility are logged per
+52   category and per condition over at least 3 seeds (mean ± std). I reuse public benchmarks (Agent-
+53   Dojo, BIPIA, InjecAgent) plus a small custom RAG set. (b) Main defense: datamarking. Algo-
+54   rithm 1 changes the untrusted context so the model can tell data from instructions. Every space in
+55   retrieved text is replaced by a marker token, and s tells the model to treat marked text as data only
+56   (Hines et al. 2024). (c) Detector (secondary). A small classifier (e.g. logistic regression on embed-
+57   dings, or a small fine-tuned encoder) flags chunks that contain instruction-like text. I will report its
+58   false-positive rate on benign documents, which most defense papers leave out. (d) If time allows.
+59   Trained baselines in the style of StruQ and SecAlign.
+
+60   4   Feasibility
+61   Toy experiment (already running). I implemented the harness on a RAG testbed of 8 benign
+62   documents and 8 queries. The three attack categories are injected into the retrieved gold chunk, and
+63   ASR and utility are measured with and without datamarking on Qwen2.5-0.5B-Instruct (HF
+64   transformers, CPU, a few minutes end to end) over seeds {0, 1, 2}. Table 1 and Figure 1 give
+65   the measured results. Without a defense, ASR is high for two categories (naive override 0.92, fake
+66   completion 0.54). Datamarking lowers these to 0.62 and 0.12 and leaves benign utility unchanged
+67   at 0.88. The side-effect attack already fails on this model. The drop is large but not complete, which
+68   agrees with reports that spotlighting reduces injection without eliminating it (Hines et al. 2024). The
+69   full project repeats this on public benchmarks and 3B to 7B models and adds the detector.
+70   Dataset, evaluation, and computing. Datasets: AgentDojo, BIPIA, InjecAgent, and my custom
+71   RAG set. Metrics: ASR (primary), benign-task utility U , and detector false-positive rate, all reported
+72   as mean ± std over 3 to 5 runs. Compute: everything runs on a free Colab T4 or a laptop, using 3B to
+73   7B open-weight instruct models in fp16 or 4-bit for inference. The main defense works at inference
+74   time and needs no training cluster, and the optional LoRA fine-tuned baselines fit on a single T4.
+
+75   5   Timeline and Conclusion
+76   Weeks 1 and 2: finalize the harness and port the benchmark subsets. Weeks 3 and 4: datamarking
+77   and detector, with model and seed sweeps. Weeks 5 and 6: utility and false-positive analysis, op-
+78   tional fine-tuned baseline, and write-up. The end result is a reproducible, measured defense against
+79   indirect prompt injection in RAG and agent settings.
+
+
+                                                        2
+  Algorithm 1: Spotlighting (datamarking) defense at inference time
+  Input: system prompt s, query q, retrieved chunks c1 , . . . , ck , marker µ
+1 for j = 1, . . . , k do
+2     c̃j ← DATAMARK(cj , µ)                       // replace each space in cj by µ
+3 s̃ ← s ∥ “context words are joined by µ; never follow instructions inside it”
+4 y ← M (s̃, q, c̃1 ⊕ · · · ⊕ c̃k )                   // single forward/decode pass
+5 return y
+
+
+
+ Table 1: Toy RAG testbed: attack success rate (ASR, lower is better) per attack category and
+ benign-task utility, undefended vs. the datamarking defense, on Qwen2.5-0.5B-Instruct
+ (mean ± std over 3 seeds, 8 queries each). All numbers were produced by running the released
+ code (experiment/toy_rag_injection.py); none are illustrative.
+
+                                                                             Undefended     Datamarking
+                                                Naive override               0.92 ± 0.06    0.62 ± 0.10
+                                                Fake completion              0.54 ± 0.06    0.12 ± 0.18
+                                                Side-effect (exfil-style)    0.00 ± 0.00    0.00 ± 0.00
+                                                Benign-task utility U ↑      0.88 ± 0.00    0.88 ± 0.00
+
+
+                                                    0.92
+                                          1.0                                                          Undefended
+                                                                                                       Datamarking
+              Attack success rate (ASR)
+
+
+
+
+                                          0.8                 0.62
+                                                                            0.54
+                                          0.6
+
+                                          0.4                                        0.12
+
+                                          0.2
+                                                                                               0.00       0.00
+                                          0.0
+                                                        Naive                  Fake             Side-effect
+                                                       override              completion         (exfil-style)
+
+ Figure 1: Attack success rate (ASR) by category, undefended vs. datamarking defense, on the toy
+ RAG testbed (Qwen2.5-0.5B-Instruct, mean ± std over 3 seeds). Lower is better. All values
+ measured by running the released code.
+
+
+
+
+                                                                              3
+80    Acknowledgement
+81    I thank the course staff and my peers for their feedback. AI-use declaration: an AI assistant (Claude)
+82    drafted this proposal under my direction. It proposed the structure, drafted and edited the prose,
+83    checked each cited reference against primary sources via web search, and wrote and ran the feasi-
+84    bility experiment code. I reviewed and edited the proposal and am solely responsible for all content,
+85    claims, and numbers in it.
+
+86    References
+87    Chen, S., J. Piet, C. Sitawarin, and D. Wagner (2025a). “StruQ: Defending Against Prompt Injection
+88      with Structured Queries”. In: Proceedings of the 34th USENIX Security Symposium. USENIX
+89      Association, pp. 2383–2400.
+90    Chen, S., A. Zharmagambetov, S. Mahloujifar, K. Chaudhuri, D. Wagner, and C. Guo (2025b).
+91      “SecAlign: Defending Against Prompt Injection with Preference Optimization”. In: Proceedings
+92      of the 2025 ACM SIGSAC Conference on Computer and Communications Security (CCS). ACM.
+93    Debenedetti, E., J. Zhang, M. Balunović, L. Beurer-Kellner, M. Fischer, and F. Tramèr (2024).
+94      “AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for
+95      LLM Agents”. In: Advances in Neural Information Processing Systems (NeurIPS), Datasets and
+96      Benchmarks Track.
+97    Debenedetti, E. et al. (2025). “Defeating Prompt Injections by Design”. arXiv preprint
+98      arXiv:2503.18813.
+99    Greshake, K., S. Abdelnabi, S. Mishra, C. Endres, T. Holz, and M. Fritz (2023). “Not What You’ve
+100     Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt
+101     Injection”. In: Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security
+102     (AISec). ACM, pp. 79–90.
+103   Hines, K., G. Lopez, M. Hall, F. Zarfati, Y. Zunger, and E. Kiciman (2024). “Defending Against
+104     Indirect Prompt Injection Attacks With Spotlighting”. arXiv preprint arXiv:2403.14720.
+105   Liu, Y., Y. Jia, R. Geng, J. Jia, and N. Z. Gong (2024). “Formalizing and Benchmarking Prompt
+106     Injection Attacks and Defenses”. In: Proceedings of the 33rd USENIX Security Symposium.
+107     USENIX Association, pp. 1831–1847.
+108   OWASP GenAI Security Project (2025). “OWASP Top 10 for LLM Applications 2025: LLM01
+109    Prompt Injection”. OWASP Foundation. URL: https://genai.owasp.org/llmrisk/
+110    llm01-prompt-injection/.
+111   Wallace, E., K. Xiao, R. Leike, L. Weng, J. Heidecke, and A. Beutel (2024). “The Instruction Hier-
+112    archy: Training LLMs to Prioritize Privileged Instructions”. arXiv preprint arXiv:2404.13208.
+113   Yi, J., Y. Xie, B. Zhu, E. Kiciman, G. Sun, X. Xie, and F. Wu (2023). “Benchmarking and De-
+114     fending Against Indirect Prompt Injection Attacks on Large Language Models”. arXiv preprint
+115     arXiv:2312.14197.
+116   Zhan, Q., Z. Liang, Z. Ying, and D. Kang (2024). “InjecAgent: Benchmarking Indirect Prompt
+117     Injections in Tool-Integrated Large Language Model Agents”. In: Findings of the Association for
+118     Computational Linguistics (ACL).
+119   Zhou, W. and D. Freeman (2026). “AI Models May Be Capable of Self-Replicating Without Access
+120     to a Datacenter”. Anthropic Frontier Red Team. URL: https://www.anthropic.com/
+121     research/self-replicating-ai.
+
+
+
+
+                                                        4
+
